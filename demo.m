@@ -122,7 +122,7 @@ x_cp1 = reconCT(y,param)  ;
 
 param.method = 'CP2' ;
 param.prior='TVl1' ;
-% param.L = computeLipschitz(param) ;
+param.L = computeLipschitz(param) ;
 param.beta_prior = 3e2 ; 
 % param.beta_prior = 1e3 ; % for l2
 param.theta = 1 ; 

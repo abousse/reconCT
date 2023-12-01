@@ -1,6 +1,10 @@
 function x = reconCT_CP1(y,param)  %x = recoCT_CP1(y,paramProj,paramRecon)
 
 
+
+A = param.A ;
+AT = param.AT ;
+
 b = log(param.I ./ (y - param.bckg)) ; 
 b(y - param.bckg<=0) = 0 ;
 w = (y - param.bckg).^2./y ;
