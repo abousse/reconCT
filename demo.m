@@ -23,7 +23,7 @@ title('True attenuation image')
 pause(0.1)
 
 %% preparing scanner
-angles = 0:0.035:pi ;
+angles = 0:0.06:pi ;
 
 det_width = 1.2/pix_size;
 det_count = 750 ;
@@ -44,7 +44,7 @@ param.AT = AT ;
 %% data aquisition
 sinogram = A(x_gt);
 param.I = 3e5 ; % intensity
-param.bckg = param.I/100  ;
+param.bckg = param.I/100000  ;
 
 
 ybar = param.I*exp(-sinogram) + param.bckg ;
@@ -56,32 +56,31 @@ y = poissrnd(ybar) ;
 % param.method = 'PWLS' ;
 % param.prior = 'quadratic' ;
 % param.beta_prior = 5e5 ; 
-% param.n_iter = 300 ;
+% param.n_iter = 600 ;
 
-param.method = 'PWLS' ;
-param.prior = 'Huber' ;
-param.delta_huber = 0.001 ;
-param.beta_prior = 7e5 ;
-param.n_iter = 300 ;
-
-figure(1)
-x_pwls = reconCT (y, param) ;
-
+% param.method = 'PWLS' ;
+% param.prior = 'Huber' ;
+% param.delta_huber = 0.001 ;
+% param.beta_prior = 7e5 ;
+% param.n_iter = 600 ;
+% 
+% figure(1)
+% x_pwls = reconCT (y, param) ;
 
 
 %% LBFGS
 
-param.method = 'LBFGS' ;
-param.prior = 'quadratic' ;
-param.beta_prior = 5e5 ; 
-param.n_iter = 300 ;
-
-x_lbfgs = reconCT(y, param) ;
-
-figure(2)
-imagesc(x_lbfgs) ; axis image ; colormap gray
-title('LBFGS')
-pause(0.1)
+% param.method = 'LBFGS' ;
+% param.prior = 'quadratic' ;
+% param.beta_prior = 5e5 ; 
+% param.n_iter = 300 ;
+% 
+% x_lbfgs = reconCT(y, param) ;
+% 
+% figure(2)
+% imagesc(x_lbfgs) ; axis image ; colormap gray
+% title('LBFGS')
+% pause(0.1)
 
 %% SPS
 
@@ -90,14 +89,16 @@ pause(0.1)
 % param.beta_prior = 5e5 ; 
 % param.n_iter = 1000 ;
 
-param.method = 'SPS' ;
-param.prior = 'Huber' ;
-param.delta_huber = 0.001 ;
-param.beta_prior = 7e5 ;
-param.n_iter = 1000 ;
+% param.method = 'SPS' ;
+% param.prior = 'Huber' ;
+% param.delta_huber = 0.001 ;
+% param.beta_prior = 7e5 ;
+% param.n_iter = 1000 ;
+% 
+% figure(3)
+% x_sps = reconCT (y, param) ;
 
-figure(3)
-x_sps = reconCT (y, param) ;
+
 
 
 %% TV CP1
@@ -131,7 +132,7 @@ param.tau=1 ;
 param.n_iter = 5000 ;
 
 figure(5)
-x_cp2 = reconCT_CP2(y,param)  ;
+x_cp2 = reconCT(y,param)  ;
 
 %% TV ADMM
 
