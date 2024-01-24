@@ -25,15 +25,23 @@ pause(0.1)
 %% preparing scanner
 angles = 0:0.06:pi ;
 
-det_width = 1.2/pix_size;
-det_count = 750 ;
-source_origin =  600/ pix_size;
-origin_det = 600 / pix_size ;
 
+% realistic fan-beam
+% det_width = 1.2/pix_size;
+% det_count = 750 ;
+% source_origin =  600/ pix_size;
+% origin_det = 600 / pix_size ;
+% vol_geom = astra_create_vol_geom(N, N);
+% proj_geom = astra_create_proj_geom('fanflat', det_width, det_count, angles, source_origin, origin_det);
+% proj_id = astra_create_projector('line_fanflat', proj_geom, vol_geom);
+
+% parralel beam
+detector_width = 1 ;
 vol_geom = astra_create_vol_geom(N, N);
-proj_geom = astra_create_proj_geom('fanflat', det_width, det_count, angles, source_origin, origin_det);
+proj_geom = astra_create_proj_geom('parallel', detector_width, N,angles);
+proj_id = astra_create_projector('linear', proj_geom, vol_geom);
 
-proj_id = astra_create_projector('line_fanflat', proj_geom, vol_geom);
+
 
 A = @(x) astra_create_sino2(x,proj_id); 
 AT = @(y) astra_create_backprojection2(y,proj_id); 
@@ -44,7 +52,7 @@ param.AT = AT ;
 %% data aquisition
 sinogram = A(x_gt);
 param.I = 3e5 ; % intensity
-param.bckg = param.I/100000  ;
+param.bckg = 0  ;
 
 
 ybar = param.I*exp(-sinogram) + param.bckg ;
