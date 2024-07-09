@@ -26,8 +26,10 @@ pause(0.1)
 
 
 %% preparing scanner
+
 %angles = 0:0.02:2*pi ;
 angles = 0:0.4:2*pi ;
+
 
 
 % realistic fan-beam
@@ -55,7 +57,11 @@ param.AT = AT ;
 
 %% data aquisition
 sinogram = A(x_gt);
+
 param.I = 45000 ; % intensity
+
+%param.I = 3e5 ; % intensity
+
 param.bckg = 0  ;
 
 
@@ -63,19 +69,41 @@ ybar = param.I*exp(-sinogram) + param.bckg ;
 %y = poissrnd(ybar) ;
 y = ybar ;
 
+b = log(param.I ./ (y - param.bckg)) ;
+b(y - param.bckg<=0) = 0 ;
+
+% imagesc(b) ; axis image ; colormap gray ; set(gca,'XTick',[],'YTick',[]) ;
+% daspect([1 0.5 2])
+% %daspect([1 0.025 40])
+% 
+% fileName = ['sino_lowdose.png'] ;
+%     exportgraphics(gcf,fileName,...
+%         'BackgroundColor','none','Resolution',300)
+    
+    
 
 
 %% PWLS
 param.method = 'PWLS' ;
 param.prior = 'quadratic' ;
+
 param.beta_prior = 0 ; 
 param.n_iter = 200 ;
+
+%param.beta_prior = 5e5 ; 
+%param.beta_prior = 8e3 ; 
+% param.beta_prior = 0 ; 
+param.n_iter = 500 ;
+
 
 % param.method = 'PWLS' ;
 % param.prior = 'Huber' ;
 % param.delta_huber = 0.001 ;
-% param.beta_prior = 7e5 ;
+param.delta_huber = 0.0005 ;
+%param.beta_prior = 7e5 ;
+param.beta_prior = 2e4 ;
 % param.n_iter = 600 ;
+<<<<<<< HEAD
 % 
 figure(1)
 x_pwls = reconCT (y, param) ;
@@ -87,6 +115,18 @@ imagesc(x_pwls) ; axis image ; colormap gray ; set(gca,'XTick',[],'YTick',[]) ;
 exportgraphics(gca,fileName,'Resolution',300)
 
 return
+
+
+figure(1)
+x_pwls = reconCT (y, param) ;
+
+imagesc(x_pwls,[0,0.025]) ; axis image ; colormap gray ; set(gca,'XTick',[],'YTick',[]) ;
+fileName = ['recon_hub.png'] ;
+   exportgraphics(gcf,fileName,...
+       'BackgroundColor','none','Resolution',300)
+
+
+
 
 
 %% LBFGS
@@ -124,20 +164,32 @@ return
 
 %% TV CP1
 
-% param.method = 'CP1' ;
-% param.prior='TVl1' ;
-% param.L = computeLipschitz(param) ;
-% 
-% param.beta_prior = 3e2 ; % for l1
-% % param.beta_prior = 1e3 ; % for l2
-% param.theta = 1 ; 
-% param.sigma = 1e8 ;
-% param.tau=1 ;
-% param.n_iter = 1200 ;
-% param.n_inner_iter = 3 ;
-% 
-% figure(4)
-% x_cp1 = reconCT(y,param)  ;
+
+
+
+param.method = 'CP1' ;
+param.prior='TVl1' ;
+param.L = computeLipschitz(param) ;
+
+param.beta_prior = 1.5e2 ; % for l1
+%param.beta_prior = 3e2 ; % for l1
+% param.beta_prior = 1e3 ; % for l2
+param.theta = 1 ; 
+param.sigma = 1e8 ;
+param.tau=1 ;
+param.n_iter = 1200 ;
+param.n_inner_iter = 3 ;
+ 
+figure(4)
+x_cp1 = reconCT(y,param)  ;
+
+
+imagesc(x_cp1,[0,0.025]) ; axis image ; colormap gray ; set(gca,'XTick',[],'YTick',[]) ;
+fileName = ['recon_cp1.png'] ;
+    exportgraphics(gcf,fileName,...
+        'BackgroundColor','none','Resolution',300)
+    
+
 
 
 %% TV CP2

@@ -27,7 +27,7 @@ opts.maxIts = param.n_iter ;
 opts.printEvery = 1 ;
 opts.verbose = 1;
 opts.m = 9 ;
-opts.factr = 1e7 ;
+opts.factr = 1e-7 ;
 opts.x0 = xvect_init;
 
 [xvect,~,~] = lbfgsb(fullcost_1var, lb, ub, opts) ;
