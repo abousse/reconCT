@@ -22,24 +22,28 @@ imagesc(x_gt)  ; colormap gray ; axis image ; set(gca,'XTick',[],'YTick',[]) ;
 title('True attenuation image')
 pause(0.1)
 
+
+
+
 %% preparing scanner
-angles = 0:0.06:pi ;
+%angles = 0:0.02:2*pi ;
+angles = 0:0.4:2*pi ;
 
 
 % realistic fan-beam
-% det_width = 1.2/pix_size;
-% det_count = 750 ;
-% source_origin =  600/ pix_size;
-% origin_det = 600 / pix_size ;
-% vol_geom = astra_create_vol_geom(N, N);
-% proj_geom = astra_create_proj_geom('fanflat', det_width, det_count, angles, source_origin, origin_det);
-% proj_id = astra_create_projector('line_fanflat', proj_geom, vol_geom);
+det_width = 1.2/pix_size;
+det_count = 750 ;
+source_origin =  600/ pix_size;
+origin_det = 600 / pix_size ;
+vol_geom = astra_create_vol_geom(N, N);
+proj_geom = astra_create_proj_geom('fanflat', det_width, det_count, angles, source_origin, origin_det);
+proj_id = astra_create_projector('line_fanflat', proj_geom, vol_geom);
 
 % parralel beam
-detector_width = 1 ;
-vol_geom = astra_create_vol_geom(N, N);
-proj_geom = astra_create_proj_geom('parallel', detector_width, N,angles);
-proj_id = astra_create_projector('linear', proj_geom, vol_geom);
+% detector_width = 1 ;
+% vol_geom = astra_create_vol_geom(N, N);
+% proj_geom = astra_create_proj_geom('parallel', detector_width, N,angles);
+% proj_id = astra_create_projector('linear', proj_geom, vol_geom);
 
 
 
@@ -51,20 +55,21 @@ param.AT = AT ;
 
 %% data aquisition
 sinogram = A(x_gt);
-param.I = 3e5 ; % intensity
+param.I = 45000 ; % intensity
 param.bckg = 0  ;
 
 
 ybar = param.I*exp(-sinogram) + param.bckg ;
-y = poissrnd(ybar) ;
+%y = poissrnd(ybar) ;
+y = ybar ;
 
 
 
 %% PWLS
-% param.method = 'PWLS' ;
-% param.prior = 'quadratic' ;
-% param.beta_prior = 5e5 ; 
-% param.n_iter = 600 ;
+param.method = 'PWLS' ;
+param.prior = 'quadratic' ;
+param.beta_prior = 0 ; 
+param.n_iter = 200 ;
 
 % param.method = 'PWLS' ;
 % param.prior = 'Huber' ;
@@ -72,8 +77,16 @@ y = poissrnd(ybar) ;
 % param.beta_prior = 7e5 ;
 % param.n_iter = 600 ;
 % 
-% figure(1)
-% x_pwls = reconCT (y, param) ;
+figure(1)
+x_pwls = reconCT (y, param) ;
+
+
+%fileName = ['reco_normal.png'] ;
+fileName = ['reco_sparse.png'] ;
+imagesc(x_pwls) ; axis image ; colormap gray ; set(gca,'XTick',[],'YTick',[]) ;
+exportgraphics(gca,fileName,'Resolution',300)
+
+return
 
 
 %% LBFGS
@@ -111,49 +124,49 @@ y = poissrnd(ybar) ;
 
 %% TV CP1
 
-param.method = 'CP1' ;
-param.prior='TVl1' ;
-param.L = computeLipschitz(param) ;
-
-param.beta_prior = 3e2 ; % for l1
-% param.beta_prior = 1e3 ; % for l2
-param.theta = 1 ; 
-param.sigma = 1e8 ;
-param.tau=1 ;
-param.n_iter = 1200 ;
-param.n_inner_iter = 3 ;
- 
-figure(4)
-x_cp1 = reconCT(y,param)  ;
+% param.method = 'CP1' ;
+% param.prior='TVl1' ;
+% param.L = computeLipschitz(param) ;
+% 
+% param.beta_prior = 3e2 ; % for l1
+% % param.beta_prior = 1e3 ; % for l2
+% param.theta = 1 ; 
+% param.sigma = 1e8 ;
+% param.tau=1 ;
+% param.n_iter = 1200 ;
+% param.n_inner_iter = 3 ;
+% 
+% figure(4)
+% x_cp1 = reconCT(y,param)  ;
 
 
 %% TV CP2
 
-param.method = 'CP2' ;
-param.prior='TVl1' ;
-param.L = computeLipschitz(param) ;
-param.beta_prior = 3e2 ; 
-% param.beta_prior = 1e3 ; % for l2
-param.theta = 1 ; 
-param.sigma = 1e9 ;
-param.tau=1 ;
-param.n_iter = 5000 ;
-
-figure(5)
-x_cp2 = reconCT(y,param)  ;
+% param.method = 'CP2' ;
+% param.prior='TVl1' ;
+% param.L = computeLipschitz(param) ;
+% param.beta_prior = 3e2 ; 
+% % param.beta_prior = 1e3 ; % for l2
+% param.theta = 1 ; 
+% param.sigma = 1e9 ;
+% param.tau=1 ;
+% param.n_iter = 5000 ;
+% 
+% figure(5)
+% x_cp2 = reconCT(y,param)  ;
 
 %% TV ADMM
 
-param.method = 'ADMM' ;
-param.prior='TVl1' ;
-param.beta_prior = 3e2 ; 
-% param.beta_prior = 1e3 ; % for l2
-param.n_iter = 5000 ;
-param.n_inner_iter = 10 ;
-param.rho_init = 5000 ;
-
-figure(6)
-x_admm = reconCT(y,param)  ;
+% param.method = 'ADMM' ;
+% param.prior='TVl1' ;
+% param.beta_prior = 3e2 ; 
+% % param.beta_prior = 1e3 ; % for l2
+% param.n_iter = 5000 ;
+% param.n_inner_iter = 10 ;
+% param.rho_init = 5000 ;
+% 
+% figure(6)
+% x_admm = reconCT(y,param)  ;
 
 
 
