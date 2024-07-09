@@ -1,8 +1,19 @@
-addpath('./reconAlgos/')
-addpath('./ressources/')
-
 clear all
 close all
+
+loc = '~/Nextcloud_UBO/Matlab/IP_31_1_015001_suppdata_1/matlab' ;
+addpath([loc, '/methods']);
+addpath([loc, '/MRI']);
+addpath([loc, '/MRI/undersampling']);
+addpath([loc, '/objectives']);
+addpath([loc, '/penalties']);
+addpath([loc, '/scripts']);
+addpath([loc, '/solver']);
+addpath([loc, '/utils']);
+addpath('~/git/reconct/reconAlgos/')
+addpath('~/git/reconct/ressources/')
+
+
 
 xcat = load('./XCAT/XCAT_PETCT.mat') ;
 

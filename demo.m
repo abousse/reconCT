@@ -103,7 +103,7 @@ param.delta_huber = 0.0005 ;
 %param.beta_prior = 7e5 ;
 param.beta_prior = 2e4 ;
 % param.n_iter = 600 ;
-<<<<<<< HEAD
+
 % 
 figure(1)
 x_pwls = reconCT (y, param) ;
