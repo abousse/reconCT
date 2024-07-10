@@ -1,4 +1,4 @@
-function [x1,x2] = reconPETCT_QPLS(y1,y2,param) 
+function [x1,x2,scores] = reconPETCT_QPLS(y1,y2,param) 
 
 
 N = param.dimImage ;
@@ -49,12 +49,24 @@ switch param.pls_method
             x2 = reshape(x2_vec,N,N) ;
             
             figure(1)
-            imagesc(x1) ; axis image ; colormap gray ; set(gca,'XTick',[],'YTick',[]) ;
+            
+            ax1=subplot(2,2,1) ;
+            imagesc(param.x1_gt) ; axis image ; colormap gray ; set(gca,'XTick',[],'YTick',[]) ;
+            ax2=subplot(2,2,2) ;
+            imagesc(param.x2_gt) ; axis image ; colormap hot ; set(gca,'XTick',[],'YTick',[]) ;
+            
+            ax3=subplot(2,2,3);
+            imagesc(x1,[0,max(param.x1_gt(:))]) ; axis image ; colormap gray ; set(gca,'XTick',[],'YTick',[]) ;
+            ax4=subplot(2,2,4);
+            imagesc(x2,[0,max(param.x2_gt(:))]) ; axis image ; colormap hot ; set(gca,'XTick',[],'YTick',[]) ;
+            
+            colormap(ax1,gray)
+            colormap(ax2,hot)
+            colormap(ax3,gray)
+            colormap(ax4,hot)
+            
+            
             figure(2)
-            imagesc(x2) ; axis image ; colormap hot ; set(gca,'XTick',[],'YTick',[]) ;
-            pause(0.1)
-
-            figure(3)
             
             
             PSNR_ct(i) = psnr(x1,param.x1_gt) ; 
@@ -76,8 +88,11 @@ switch param.pls_method
             pause(0.1)
            
         end
-
         
+        scores.PSNR_ct = PSNR_ct ;
+        scores.SSIM_ct = SSIM_ct ;
+        scores.PSNR_pet = PSNR_pet ;
+        scores.SSIM_pet = SSIM_pet ;
         
         
     case '1var'
@@ -102,9 +117,10 @@ switch param.pls_method
         imagesc(x2) ; axis image ; colormap hot ; set(gca,'XTick',[],'YTick',[]) ;
         pause(0.1)
 
-        pause
+        
         
 end
+
 
 
 
@@ -199,7 +215,7 @@ w(y1 - param.bckg_ct<=0) = 0 ;
 N = param.dimImage ;
 x1 = reshape(x1_vec,N,N) ;
 
-Ax1 = A(x1) - b;
+Ax1 = A(x1) ;
 f_ct = 0.5*sum(sum(w.*(Ax1-b).^2)) ;
 g_ct = AT(w.*(Ax1-b)) ; g_ct = g_ct(:) ;
     

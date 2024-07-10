@@ -27,8 +27,8 @@ pause(0.1)
 
 %% preparing scanner
 
-%angles = 0:0.02:2*pi ;
-angles = 0:0.4:2*pi ;
+angles = 0:0.02:2*pi ;
+%angles = 0:0.4:2*pi ;
 
 
 
@@ -101,7 +101,7 @@ param.n_iter = 500 ;
 % param.delta_huber = 0.001 ;
 param.delta_huber = 0.0005 ;
 %param.beta_prior = 7e5 ;
-param.beta_prior = 2e4 ;
+param.beta_prior = 0 ;
 % param.n_iter = 600 ;
 
 % 
@@ -110,9 +110,9 @@ x_pwls = reconCT (y, param) ;
 
 
 %fileName = ['reco_normal.png'] ;
-fileName = ['reco_sparse.png'] ;
+%fileName = ['reco_sparse.png'] ;
 imagesc(x_pwls) ; axis image ; colormap gray ; set(gca,'XTick',[],'YTick',[]) ;
-exportgraphics(gca,fileName,'Resolution',300)
+%exportgraphics(gca,fileName,'Resolution',300)
 
 return
 
