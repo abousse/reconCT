@@ -16,11 +16,11 @@ opts.verbose = 0 ;
 opts.m = 9 ;
 opts.factr = 1e-7 ;
 
-PSNR_ct = zeros(1,param.n_iter) ;
-SSIM_ct = zeros(1,param.n_iter) ;
+psnr_ct = zeros(1,param.n_iter) ;
+ssim_ct = zeros(1,param.n_iter) ;
 
-PSNR_pet = zeros(1,param.n_iter) ;
-SSIM_pet = zeros(1,param.n_iter) ;
+psnr_pet = zeros(1,param.n_iter) ;
+ssim_pet = zeros(1,param.n_iter) ;
 
 switch param.pls_method
     
@@ -50,14 +50,14 @@ switch param.pls_method
             
             figure(1)
             
-            ax1=subplot(2,2,1) ;
+            ax1=subplot(3,2,1) ;
             imagesc(param.x1_gt) ; axis image ; colormap gray ; set(gca,'XTick',[],'YTick',[]) ;
-            ax2=subplot(2,2,2) ;
+            ax2=subplot(3,2,2) ;
             imagesc(param.x2_gt) ; axis image ; colormap hot ; set(gca,'XTick',[],'YTick',[]) ;
             
-            ax3=subplot(2,2,3);
+            ax3=subplot(3,2,3);
             imagesc(x1,[0,max(param.x1_gt(:))]) ; axis image ; colormap gray ; set(gca,'XTick',[],'YTick',[]) ;
-            ax4=subplot(2,2,4);
+            ax4=subplot(3,2,4);
             imagesc(x2,[0,max(param.x2_gt(:))]) ; axis image ; colormap hot ; set(gca,'XTick',[],'YTick',[]) ;
             
             colormap(ax1,gray)
@@ -66,33 +66,33 @@ switch param.pls_method
             colormap(ax4,hot)
             
             
-            figure(2)
             
             
-            PSNR_ct(i) = psnr(x1,param.x1_gt) ; 
-            SSIM_ct(i) = ssim(x1,param.x1_gt) ; 
             
-            PSNR_pet(i) = psnr(x2,param.x2_gt) ; 
-            SSIM_pet(i) = ssim(x2,param.x2_gt) ; 
+            psnr_ct(i) = psnr(x1,param.x1_gt,max(param.x1_gt(:))) ; 
+            ssim_ct(i) = ssim(x1,param.x1_gt) ; 
+            
+            psnr_pet(i) = psnr(x2,param.x2_gt,max(param.x2_gt(:))) ; 
+            ssim_pet(i) = ssim(x2,param.x2_gt) ; 
 
-            subplot(1,2,1)
+            subplot(3,2,5)
             hold on
-            plot(PSNR_ct(i),SSIM_ct(i),'*','MarkerEdgeColor',[i/param.n_iter 0.5 1-i/param.n_iter]) ; xlabel('CT PSNR') ; ylabel('CT SSIM') 
+            plot(psnr_ct(i),ssim_ct(i),'*','MarkerEdgeColor',[i/param.n_iter 0.5 1-i/param.n_iter]) ; xlabel('CT PSNR') ; ylabel('CT SSIM') 
             hold off
             
-            subplot(1,2,2)
+            subplot(3,2,6)
             hold on
-            plot(PSNR_pet(i),SSIM_pet(i),'*','MarkerEdgeColor',[i/param.n_iter 0.5 1-i/param.n_iter]) ; xlabel('PET PSNR') ; ylabel('PET SSIM') 
+            plot(psnr_pet(i),ssim_pet(i),'*','MarkerEdgeColor',[i/param.n_iter 0.5 1-i/param.n_iter]) ; xlabel('PET PSNR') ; ylabel('PET SSIM') 
             hold off
             
             pause(0.1)
            
         end
         
-        scores.PSNR_ct = PSNR_ct ;
-        scores.SSIM_ct = SSIM_ct ;
-        scores.PSNR_pet = PSNR_pet ;
-        scores.SSIM_pet = SSIM_pet ;
+        scores.psnr_ct = psnr_ct ;
+        scores.ssim_ct = ssim_ct ;
+        scores.psnr_pet = psnr_pet ;
+        scores.ssim_pet = ssim_pet ;
         
         
     case '1var'
