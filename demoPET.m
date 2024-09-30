@@ -30,46 +30,50 @@ pause(0.1)
 
 
 %% preparing PET scan
-vol_geom = astra_create_vol_geom(N, N);
-% parralel beam
-angles_pet = 0:0.03:pi ;
-detector_width = 1 ;
-
-proj_geom_pet = astra_create_proj_geom('parallel', detector_width, N,angles_pet);
-proj_id = astra_create_projector('linear', proj_geom_pet, vol_geom);
 
 
+param.FWHM = 5 ;
+param.FWHM_TOF = 50 ;
+param.phi = 0:0.01:pi ;
+
+param.voxsize = 1 ; % mm
+param.nPSF = round(N/5) ;
+param.isTOF = 0 ;
+param.useGPU = 1 ;
 
 
-FWHM = 5 ;
-sigma_mm = FWHM/2.3555 ;
-sigma_pet = sigma_mm/pix_size ;
+param_nonTOF = param ;
+param_nonTOF.isTOF = 0 ;
 
-nPSF = round(N/20) ;
-if (mod(nPSF,2)==0)
-    h = fspecial('gaussian',[nPSF-1 nPSF-1],sigma_pet) ;
-else
-    h = fspecial('gaussian',[nPSF nPSF],sigma_pet) ;
+proj_attn = pet_forwardproj(mu_511,param_nonTOF) ;
+
+if param.isTOF == 1
+    proj_attn = repmat( ...
+        reshape(proj_attn,[N,1,length(param.phi) ] )...
+        ,[1,N,1] )  ;
 end
 
+param.attn = exp(-proj_attn ) ;
 
-param.attn = exp(-astra_create_sino2(conv2(mu_511,h,'same'),proj_id)) ;
+P = @(x) pet_forwardproj(x,param) ;
+PT = @(y)pet_backproj(y,param) ;
 
-P = @(x) astra_create_sino2(conv2(x,h,'same'),proj_id); 
-PT = @(y) conv2(astra_create_backprojection2(y,proj_id),h,'same') ; 
+
+
 param.P = P ;
 param.PT = PT ;
+
 
 
 %% data aquisition
 
 param.tau = 1 ;
-param.attn = ones(length(angles_pet),N) ;
 param.bckg_pet = 0.0001  ;
-
 ybar = param.tau*param.attn.*P(x_gt)  +  param.bckg_pet  ;
 y = poissrnd(ybar) ;
 sinogram_pet = param.tau*P(x_gt);
+
+
 
 %% reconstruction
 param.n_iter = 500 ;
@@ -85,11 +89,4 @@ x = reconPET_EM (y,param) ;
 
 %% wrappers
 
-function y=astra_create_sino2(x, proj_id)
-    [~,y]=astra_create_sino(x,proj_id) ;
-end
- 
 
-function y=astra_create_backprojection2(x, proj_id)
-    [~,y]=astra_create_backprojection(x,proj_id) ;
-end

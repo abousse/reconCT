@@ -15,6 +15,8 @@ x = ones(N,N) ;
 
 
 
+
+
 absH = @(x)diff_operator2D (x,'sqrt','+') ;
 absHT = @(x)diff_back2D (x,'sqrt','+') ;
 C = absHT(absH(ones(N,N))) ;
