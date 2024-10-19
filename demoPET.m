@@ -32,8 +32,8 @@ pause(0.1)
 %% preparing PET scan
 
 
-param.FWHM = 5 ;
-param.FWHM_TOF = 50 ;
+param.FWHM = 5 ; % mm
+param.FWHM_TOF = 50 ; % mm
 param.phi = 0:0.01:pi ;
 
 param.voxsize = 1 ; % mm
@@ -55,23 +55,31 @@ end
 
 param.attn = exp(-proj_attn ) ;
 
-P = @(x) pet_forwardproj(x,param) ;
+P = @(x)pet_forwardproj(x,param) ;
 PT = @(y)pet_backproj(y,param) ;
+A = @(x)pet_forwardproj(x,param_nonTOF) ;
+AT = @(y)pet_backproj(y,param_nonTOF) ;
 
 
 
 param.P = P ;
 param.PT = PT ;
+param.A = A ;
+param.AT = AT ;
 
-
-
+param.mu_init = mean(mu_511(:))*ones(N,N) ;
+%param.mu_init = mu_511 ; % for testing
 %% data aquisition
 
 param.tau = 1 ;
 param.bckg_pet = 0.0001  ;
 ybar = param.tau*param.attn.*P(x_gt)  +  param.bckg_pet  ;
-y = poissrnd(ybar) ;
+y = ybar ;
+%y = poissrnd(ybar) ;
 sinogram_pet = param.tau*P(x_gt);
+
+
+
 
 
 
@@ -84,8 +92,8 @@ param.beta_prior = 0.05 ;
 param.prior = 'Huber' ;
 param.delta_huber = 1 ;
 
-x = reconPET_EM (y,param) ;
-
+%x = reconPET_EM (y,param) ;
+[x,mu] = reconPET_MLAA (y,param) ;
 
 %% wrappers
 
