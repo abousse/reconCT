@@ -38,25 +38,22 @@ param.phi = 0:0.01:pi ;
 
 param.voxsize = 1 ; % mm
 param.nPSF = round(N/5) ;
-param.isTOF = 0 ;
+param.isTOF = 1 ;
 param.useGPU = 1 ;
 
+P = @(x)pet_forwardproj(x,param) ;
+PT = @(y)pet_backproj(y,param) ;
 
+% this is to compute the attenuation coefficient
 param_nonTOF = param ;
 param_nonTOF.isTOF = 0 ;
-
 proj_attn = pet_forwardproj(mu_511,param_nonTOF) ;
-
 if param.isTOF == 1
     proj_attn = repmat( ...
         reshape(proj_attn,[N,1,length(param.phi) ] )...
         ,[1,N,1] )  ;
 end
-
 param.attn = exp(-proj_attn ) ;
-
-P = @(x)pet_forwardproj(x,param) ;
-PT = @(y)pet_backproj(y,param) ;
 A = @(x)pet_forwardproj(x,param_nonTOF) ;
 AT = @(y)pet_backproj(y,param_nonTOF) ;
 
