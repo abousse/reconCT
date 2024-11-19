@@ -6,7 +6,7 @@ PT = param.PT ;
 p = PT(param.attn) ;
 
 
-R = @(x)(x./(param.tau*p)).*PT (param.tau*param.attn.*y./(param.tau*param.attn.*P(x) + param.bckg_pet)) ;
+%R = @(x)(x./(param.tau*p)).*PT (param.tau*param.attn.*y./(param.tau*param.attn.*P(x) + param.bckg_pet)) ;
 
 H = @(x)diff_operator2D (x,'sqrt','-') ;
 HT = @(x)diff_back2D (x,'sqrt','-') ;
@@ -28,11 +28,19 @@ psiprime = @(t)(t.*(abs(t)<=param.delta_huber) + ...
 param.delta_huber.*(t>param.delta_huber) - param.delta_huber.*(t<-param.delta_huber) );
 
 
+
 for q = 1 : param.n_iter
-    Rx = R(x) ;
+    Rx = R(x,y,P,PT,p,param) ;
     
     
     switch param.prior
+        case 'none'
+            x = Rx ;
+            
+            imagesc(x) ; axis image ; colormap hot
+            title(['EM',num2str(q)])
+            pause(0.1)
+            
         case 'quadratic'
             Sx = S(x) ;
             x = 2*param.tau*p.*Rx./ ( (param.tau*p - param.beta_prior*C.*Sx) + ...
@@ -57,3 +65,23 @@ for q = 1 : param.n_iter
     
     
 end
+
+
+%R = @(x)(x./(param.tau*p)).*PT (param.tau*param.attn.*y./(param.tau*param.attn.*P(x) + param.bckg_pet)) ;
+
+function x = R(x,y,P,PT,p,param) 
+    
+    ybar = param.tau*param.attn.*P(x) + param.bckg_pet ;
+    ratio = y./ybar ;
+    ratio(isnan(ratio)) = 0 ;
+    
+    x = (x./(param.tau*p)).*PT (param.tau*param.attn.*ratio) ;
+
+end
+
+
+
+
+end
+
+
