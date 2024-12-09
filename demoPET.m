@@ -68,8 +68,8 @@ param.mu_init = mean(mu_511(:))*ones(N,N) ;
 %param.mu_init = mu_511 ; % for testing
 %% data aquisition
 
-param.tau = 1 ;
-param.bckg_pet = 0.0001  ;
+param.tau = 0.000001 ;
+param.bckg_pet = 0.0001*param.tau  ;
 ybar = param.tau*param.attn.*P(x_gt)  +  param.bckg_pet  ;
 y = ybar ;
 %y = poissrnd(ybar) ;

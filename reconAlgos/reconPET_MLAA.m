@@ -38,7 +38,7 @@ for q = 1 : param.n_iter
     
     % MLTR update for mu
     
-    Px = P(x) ;  % the same Px can be used in the following EM update
+    Px = param.tau*P(x) ;  % the same Px can be used in the following EM update
     
     if param.isTOF 
         psi =  attn.*squeeze(sum(Px,2)) ; % sum over t
